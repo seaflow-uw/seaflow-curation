@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-Tokyo_3	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	opp_evt_band	prochloro_size_max
+Tokyo_3	NA	NA	NA	NA	3	7	NA	0.7	0.7

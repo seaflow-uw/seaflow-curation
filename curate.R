@@ -27,7 +27,7 @@ CURATION_DEFAULTS <- list(
   k = 5,                 # Hampel threshold (robust SDs)
   min_n = 5,             # minimum neighbours in window to test a file
   noise_ratio = 4,       # local robust SD / cruise-typical robust SD above which a period is "noisy"
-  stream_pressure = c(11.95, 12.05),
+  stream_pressure = c(11.9, 12.1),
   event_rate_min_scale = 0.01,   # log10
   evt_count_min_scale = 0.01,    # log10
   bead_offset = 0.1,     # log10 distance of gated bead fsc (rolling median) from the filter bead position, after removing the cruise median offset.
@@ -461,10 +461,11 @@ step_status <- function(st) ifelse(st$status %in% c("kept", "previously flagged"
 #' axis, points coloured by status, and a top row with the flag of every file.
 #' Hover shows the file name, time, value and status.
 plot_overview <- function(res, panel_height = 110) {
-  # keep the embedded data small: times as epoch ms, values to 4 digits, file
-  # names in the hover of the top row (every file) and of flagged points only,
-  # and no points already flagged by an earlier step
-  ms <- function(t) round(as.numeric(t) * 1000)
+  # keep the embedded data small: values to 4 digits, file names in the hover
+  # of the top row (every file) and of flagged points only, and no points
+  # already flagged by an earlier step. Times as UTC strings: plotly.js reads
+  # epoch ms as the browser's local time.
+  ms <- function(t) format(t, "%Y-%m-%d %H:%M:%S", tz = "UTC")
   hover <- "%{text}<br>%{x|%Y-%m-%d %H:%M}<br>%{y}<extra>%{fullData.name}</extra>"
   f <- res$files
   f$flag_lab <- factor(flag_label(f$flag), levels = names(FLAG_COLORS))

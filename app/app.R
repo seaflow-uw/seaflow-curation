@@ -171,7 +171,10 @@ step_counts <- function(res) sapply(res$steps, function(st) length(unique(st$fil
 # --------------------------------------------------------------------------- #
 
 hex <- function(col) grDevices::rgb(t(grDevices::col2rgb(col)), maxColorValue = 255)   # R colour names -> CSS
-fx <- function(t) round(as.numeric(t) * 1000)   # plotly x values: ms since 1970 (UTC), on a date axis
+# plotly x values: UTC date strings. plotly.js reads numbers (ms since 1970) on a
+# date axis as the browser's local time, which would shift every point, band and
+# box selection by the UTC offset; strings are shown as they are.
+fx <- function(t) format(t, "%Y-%m-%d %H:%M:%S", tz = "UTC")
 HOVER <- "%{text}<br>%{x|%Y-%m-%d %H:%M}<br>%{y:.4g}<extra>%{fullData.name}</extra>"
 
 # keep what is sent to the browser small: one hover template per trace (given
@@ -598,8 +601,10 @@ server <- function(input, output, session) {
   })
   output$selection_bar <- renderUI({
     s <- sel()
-    if (is.null(s)) return(NULL)
-    div(class = "sel-bar d-flex gap-2 align-items-center flex-wrap mb-2",
+    # the row is always there (same height), so the plot does not move while a box is drawn
+    if (is.null(s)) return(div(class = "sel-bar d-flex align-items-center mb-2 text-muted small", style = "min-height: 31px;",
+                               "To exclude a period: Box Select in the plot toolbar, then drag across it."))
+    div(class = "sel-bar d-flex gap-2 align-items-center flex-wrap mb-2", style = "min-height: 31px;",
         span("Selected:", strong(fmt_time(lubridate::floor_date(s[1], "minute"))), "to",
              strong(fmt_time(lubridate::ceiling_date(s[2], "minute")))),
         actionButton("sel_exclude", "Exclude this period", class = "btn-outline-danger btn-sm"),

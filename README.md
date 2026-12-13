@@ -40,7 +40,7 @@ codes, and records a reason:
 | flag | step | test |
 |---|---|---|
 | 1 | tcut, excluded | manual time cut-offs and periods (cruise file) |
-| 1 | stream_pressure | fixed limits (cruise file, default 11.95-12.05 psi) |
+| 1 | stream_pressure | fixed limits (cruise file, default 11.9-12.1 psi) |
 | 1 | event_rate, evt_count | spikes: rolling robust filter |
 | 2 | beads | gated bead fsc vs the filter bead position, 1-h rolling median outside +/- 0.1 log10 (cruise offset removed) |
 | 2 | opp_evt_shift | abrupt OPP/EVT shift where cells are lost (diameter up, calibrated abundance down, same water) |
