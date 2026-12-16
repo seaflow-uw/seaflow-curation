@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-Tokyo_4	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	opp_evt_band
+Tokyo_4	NA	NA	NA	NA	1	6	2012-02-05 00:14/2012-02-05 03:03;2012-02-04 12:57/2012-02-04 16:05	0.7	1.3

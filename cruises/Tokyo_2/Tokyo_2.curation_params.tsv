@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	prochloro_size_min	prochloro_size_max
-Tokyo_2	NA	NA	NA	NA	NA	NA	2011-06-26 18:15/2011-06-29 19:12	0.4	0.65
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	opp_evt_band	prochloro_size_min	prochloro_size_max
+Tokyo_2	NA	NA	NA	NA	NA	NA	2011-06-26 18:15/2011-06-29 19:12	0.5	1.1	0.4	0.65
