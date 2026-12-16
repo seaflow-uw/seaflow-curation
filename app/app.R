@@ -18,7 +18,7 @@ suppressPackageStartupMessages({
 
 REPO <- normalizePath("..")
 suppressMessages(source(file.path(REPO, "curate.R")))
-DATA_DIR <- path.expand(Sys.getenv("SEAFLOW_DATA_DIR", "~/Documents/DATA/pico_v2"))
+DATA_DIR <- path.expand(Sys.getenv("SEAFLOW_DATA_DIR", "~/Documents/DATA/pico"))
 D <- CURATION_DEFAULTS
 
 # --------------------------------------------------------------------------- #
@@ -41,8 +41,12 @@ STEP_PARAMS <- list(
   synecho_size = c("synecho_size_min", "synecho_size_max", "size_min_scale", "noise_ratio"),
   abundance = "abundance_poisson_factor"
 )
-SPIKE_PARAMS <- c("window_h", "k", "min_n")   # rolling spike filter, shared by the steps below
-SPIKE_STEPS_JS <- "/^(event_rate|evt_count|opp_evt)$|_size$|_abundance$/.test(input.step)"
+# rolling spike filter: each step in SPIKE_STEPS has its own window_h, k, min_n
+# (<step>_window_h ...). window_h, k, min_n themselves are what a step uses
+# without its own value; they have no input (kept as read from the cruise file).
+SPIKE_PARAMS <- SPIKE_SETTINGS
+SPIKE_COL_STEP <- setNames(rep(SPIKE_STEPS, each = length(SPIKE_SETTINGS)), SPIKE_STEP_COLUMNS)
+SPIKE_COL_SETTING <- setNames(rep(SPIKE_SETTINGS, times = length(SPIKE_STEPS)), SPIKE_STEP_COLUMNS)
 
 PARAM_INFO <- list(
   window_h = list("Window (h)", 0.5, "Rolling window, centred on each file"),
@@ -71,7 +75,9 @@ for (pop in SIZE_POPS) {
   PARAM_INFO[[paste0(pop, "_size_min")]] <- list("Min. diameter (um)", 0.05, NULL)
   PARAM_INFO[[paste0(pop, "_size_max")]] <- list("Max. diameter (um)", 0.05, NULL)
 }
-ALL_PARAMS <- c(SCALARS, "stream_pressure_min", "stream_pressure_max", paste0(rep(SIZE_POPS, each = 2), c("_size_min", "_size_max")))
+for (nm in SPIKE_STEP_COLUMNS) PARAM_INFO[[nm]] <- PARAM_INFO[[SPIKE_COL_SETTING[[nm]]]]
+ALL_PARAMS <- c(SCALARS, "stream_pressure_min", "stream_pressure_max", paste0(rep(SIZE_POPS, each = 2), c("_size_min", "_size_max")),
+                SPIKE_STEP_COLUMNS)
 
 STEP_LABELS <- c(stream_pressure = "Stream pressure (psi)", event_rate = "Event rate (events/s)", evt_count = "EVT count",
                  beads = "Bead fsc vs filter bead position (log10, cruise offset removed; files with enough beads)",
@@ -87,6 +93,7 @@ step_label <- function(s) {
 # value of a setting in an effective parameter list (defaults + cruise)
 param_value <- function(P, nm) {
   if (nm %in% SCALARS) return(P[[nm]])
+  if (nm %in% SPIKE_STEP_COLUMNS) return(P[[nm]] %||% P[[SPIKE_COL_SETTING[[nm]]]])
   if (nm == "stream_pressure_min") return(P$stream_pressure[1])
   if (nm == "stream_pressure_max") return(P$stream_pressure[2])
   pop <- sub("_size_(min|max)$", "", nm)
@@ -105,8 +112,7 @@ param_condition <- function(nm) {
 }
 params_of_step <- function(s) {
   p <- STEP_PARAMS[[s]] %||% (if (grepl("_abundance$", s)) STEP_PARAMS$abundance else character())
-  if (grepl("^(event_rate|evt_count|opp_evt)$|_size$|_abundance$", s)) p <- c(p, SPIKE_PARAMS)
-  p
+  c(p, SPIKE_STEP_COLUMNS[SPIKE_COL_STEP == s])
 }
 
 param_input <- function(nm) {
@@ -149,6 +155,8 @@ params_from_state <- function(v, cruise) {
   out <- list(cruise = cruise)
   same <- function(a, b) isTRUE(all.equal(as.numeric(a), as.numeric(b)))
   for (nm in SCALARS) if (!same(v[[nm]], D[[nm]])) out[[nm]] <- v[[nm]]
+  # a step's spike filter is kept when it differs from what the step inherits
+  for (nm in SPIKE_STEP_COLUMNS) if (!same(v[[nm]], v[[SPIKE_COL_SETTING[[nm]]]])) out[[nm]] <- v[[nm]]
   sp <- c(v$stream_pressure_min, v$stream_pressure_max)
   if (!same(sp, D$stream_pressure)) out$stream_pressure <- sp
   for (pop in SIZE_POPS) {
@@ -399,11 +407,11 @@ ui <- page_sidebar(
         ),
         uiOutput("step_header"),
         div(class = "d-flex flex-wrap gap-3 align-items-end step-params",
-            lapply(setdiff(ALL_PARAMS, SPIKE_PARAMS), function(nm) conditionalPanel(param_condition(nm), param_input(nm))),
-            conditionalPanel(SPIKE_STEPS_JS, class = "spike-params",
+            lapply(setdiff(ALL_PARAMS, c(SPIKE_PARAMS, SPIKE_STEP_COLUMNS)), function(nm) conditionalPanel(param_condition(nm), param_input(nm))),
+            lapply(SPIKE_STEPS, function(st) conditionalPanel(sprintf("input.step == '%s'", st), class = "spike-params",
                              div(class = "d-flex flex-wrap gap-3 align-items-end",
-                                 div(class = "small fw-semibold pb-2", "Spike filter", br(), "(all steps):"),
-                                 lapply(SPIKE_PARAMS, param_input))),
+                                 div(class = "small fw-semibold pb-2", "Spike filter:"),
+                                 lapply(SPIKE_STEP_COLUMNS[SPIKE_COL_STEP == st], param_input)))),
             div(class = "pb-3", actionButton("reset_step", "Reset this step to defaults", class = "btn-outline-secondary btn-sm"))),
         uiOutput("selection_bar"),
         plotlyOutput("step_plot", height = "480px"),
@@ -542,7 +550,7 @@ server <- function(input, output, session) {
 
   observeEvent(input$reset_step, {
     req(input$step)
-    for (nm in setdiff(params_of_step(input$step), SPIKE_PARAMS)) {
+    for (nm in params_of_step(input$step)) {
       v[[nm]] <- DEFAULT_VALUES[[nm]]
       updateNumericInput(session, paste0("p_", nm), value = DEFAULT_VALUES[[nm]])
     }

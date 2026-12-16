@@ -50,7 +50,8 @@ codes, and records a reason:
 
 Spikes: a file more than 5 robust SDs (1.4826 MAD) from the median of the
 files within +/- 1.5 h, with the robust SD floored by the expected measurement
-noise (counting statistics). Defaults are in `CURATION_DEFAULTS` (`curate.R`);
+noise (counting statistics). Each step can set its own window, k and minimum
+number of neighbours. Defaults are in `CURATION_DEFAULTS` (`curate.R`);
 `prototype/README.md` gives the evidence for each.
 
 ## Reviewing a cruise: the app
@@ -102,6 +103,7 @@ One row per cruise file, NA (or empty) meaning "use the default":
 | `exclude` | instrument problem periods, "YYYY-mm-dd HH:MM/YYYY-mm-dd HH:MM", several separated by ";" |
 | any scalar name of `CURATION_DEFAULTS` (optional column) | override of that default for the cruise, e.g. `bead_offset` = 0.15 |
 | `prochloro_size_min`, `prochloro_size_max`, `synecho_size_min`, `synecho_size_max` (optional columns) | size limits (um) |
+| `<step>_window_h`, `<step>_k`, `<step>_min_n` (optional columns), e.g. `evt_count_k` | spike filter of one step (event_rate, evt_count, opp_evt, `<pop>_size`, `<pop>_abundance`); a step without them uses `window_h`, `k`, `min_n` |
 
 `read_curation_params()` checks types and rejects unknown columns, so a typo is
 an error rather than a silently ignored setting. `write_curation_params()`

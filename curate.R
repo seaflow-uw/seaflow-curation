@@ -47,6 +47,15 @@ CURATION_DEFAULTS <- list(
   abundance_poisson_factor = 1.5  # abundance min_scale = factor * log10(e) / sqrt(n_count)
 )
 
+# Steps with a rolling spike filter. Each can set its own window_h, k and min_n
+# (e.g. evt_count_k); a step without its own value uses window_h, k and min_n
+# above (or the cruise's override of them).
+SPIKE_STEPS <- c("event_rate", "evt_count", "opp_evt", paste0(names(CURATION_DEFAULTS$size_limits), "_size"),
+                 paste0(c("prochloro", "synecho", "picoeuk", "croco"), "_abundance"))
+SPIKE_SETTINGS <- c("window_h", "k", "min_n")
+SPIKE_STEP_COLUMNS <- as.vector(t(outer(SPIKE_STEPS, SPIKE_SETTINGS, paste, sep = "_")))
+spike_setting <- function(P, step, nm) P[[paste(step, nm, sep = "_")]] %||% P[[nm]]
+
 # --------------------------------------------------------------------------- #
 # Robust detection                                                            #
 # --------------------------------------------------------------------------- #
@@ -235,6 +244,8 @@ SIZE_LIMIT_COLUMNS <- as.vector(outer(c("_size_min", "_size_max"), names(CURATIO
 #' * any scalar name of CURATION_DEFAULTS: overrides that default for this
 #'   cruise, e.g. a column bead_offset with value 0.15
 #' * <pop>_size_min, <pop>_size_max (e.g. prochloro_size_max): size limits (um)
+#' * <step>_window_h, <step>_k, <step>_min_n (e.g. evt_count_k): spike filter
+#'   of one step (SPIKE_STEPS); without them the step uses window_h, k, min_n
 #' NA means "use the default". Unknown columns are an error, so a typo is not
 #' silently ignored. Legacy files (lim1_1, lim1_2 and the spline limits) are
 #' still read: lim1_* give the stream pressure, the rest is ignored.
@@ -246,7 +257,7 @@ read_curation_params <- function(tsv) {
   size_cols <- SIZE_LIMIT_COLUMNS
   legacy <- "lim2_1" %in% names(p)
   if (!legacy) {
-    unknown <- setdiff(names(p), c(PARAM_COLUMNS, scalars, size_cols))
+    unknown <- setdiff(names(p), c(PARAM_COLUMNS, scalars, size_cols, SPIKE_STEP_COLUMNS))
     if (length(unknown)) stop("unknown column(s) in ", tsv, ": ", paste(unknown, collapse = ", "))
   }
   num <- function(x, what) {
@@ -280,7 +291,7 @@ read_curation_params <- function(tsv) {
       r
     })
   }
-  for (nm in intersect(names(p), scalars)) { v <- num(p[[nm]], nm); if (!is.na(v)) out[[nm]] <- v }
+  for (nm in intersect(names(p), c(scalars, SPIKE_STEP_COLUMNS))) { v <- num(p[[nm]], nm); if (!is.na(v)) out[[nm]] <- v }
   if (!legacy) {
     for (pop in names(CURATION_DEFAULTS$size_limits)) {
       lim <- c(num(p[[paste0(pop, "_size_min")]], paste0(pop, "_size_min")), num(p[[paste0(pop, "_size_max")]], paste0(pop, "_size_max")))
@@ -317,6 +328,11 @@ write_curation_params <- function(params, tsv, cruise = params$cruise) {
   for (nm in scalars) {
     v <- params[[nm]]
     if (!is.null(v) && !isTRUE(all.equal(v, CURATION_DEFAULTS[[nm]]))) row[[nm]] <- fmt_n(v)
+  }
+  # per-step spike filter: written when it differs from the value the step would inherit
+  for (st in SPIKE_STEPS) for (nm in SPIKE_SETTINGS) {
+    v <- params[[paste(st, nm, sep = "_")]]
+    if (!is.null(v) && !isTRUE(all.equal(v, params[[nm]] %||% CURATION_DEFAULTS[[nm]]))) row[[paste(st, nm, sep = "_")]] <- fmt_n(v)
   }
   for (pop in names(CURATION_DEFAULTS$size_limits)) {
     lim <- params$size_limits[[pop]]
@@ -393,7 +409,9 @@ curate <- function(d, params = list()) {
                                  lim1 = if (is.null(lim)) NA else lim[1], lim2 = if (is.null(lim)) NA else lim[2],
                                  k = if (is.null(hampel_args) || lim_on_center) NA else hampel_args$k)
   }
-  H <- function(min_scale, noise = FALSE) structure(list(window_h = P$window_h, k = P$k, min_scale = min_scale, min_n = P$min_n), noise = noise)
+  H <- function(step, min_scale, noise = FALSE)
+    structure(list(window_h = spike_setting(P, step, "window_h"), k = spike_setting(P, step, "k"), min_scale = min_scale,
+                   min_n = spike_setting(P, step, "min_n")), noise = noise)
 
   # ---- Flag 1: instrument ----
   for (tc in P$tcut) {
@@ -402,15 +420,15 @@ curate <- function(d, params = list()) {
   }
   for (r in P$exclude) set_flag(f$file_id[f$time >= r[1] & f$time <= r[2]], 1L, "excluded")
   run_step("stream_pressure", 1L, f$stream_pressure, f$time, f$file_id, lim = P$stream_pressure, log = FALSE)
-  run_step("event_rate", 1L, f$event_rate, f$time, f$file_id, hampel_args = H(P$event_rate_min_scale))
-  run_step("evt_count", 1L, f$evt_count, f$time, f$file_id, hampel_args = H(P$evt_count_min_scale))
+  run_step("event_rate", 1L, f$event_rate, f$time, f$file_id, hampel_args = H("event_rate", P$event_rate_min_scale))
+  run_step("evt_count", 1L, f$evt_count, f$time, f$file_id, hampel_args = H("evt_count", P$evt_count_min_scale))
 
   # ---- Flag 2: virtual core ----
   # beads: gated bead fsc vs the bead position used by the filter, relative to the cruise median offset
   off <- log10(f$bead_fsc / f$bead_filter)
   off[is.na(f$bead_count) | f$bead_count < P$bead_min_count] <- NA   # untested
   off_med <- stats::median(off[f$flag == 0], na.rm = TRUE)
-  hb <- H(0); hb$window_h <- P$bead_window_h; hb$min_n <- 3
+  hb <- H("beads", 0); hb$window_h <- P$bead_window_h; hb$min_n <- 3
   run_step("beads", 2L, off - off_med, f$time, f$file_id, lim = c(-1, 1) * P$bead_offset, log = FALSE,
            hampel_args = hb, lim_on_center = TRUE)
   # OPP/EVT shifts not absorbed by the abundance calibration
@@ -424,7 +442,7 @@ curate <- function(d, params = list()) {
   # OPP/EVT: band around the cruise median, then spikes
   oe_med <- stats::median(log10(f$opp_evt_ratio[f$flag == 0]), na.rm = TRUE)
   run_step("opp_evt", 2L, f$opp_evt_ratio, f$time, f$file_id, lim = oe_med + c(-1, 1) * P$opp_evt_band,
-           hampel_args = H(P$opp_evt_min_scale))
+           hampel_args = H("opp_evt", P$opp_evt_min_scale))
 
   # ---- Flag 3: classification ----
   for (phyto in c("prochloro", "synecho")) {
@@ -436,12 +454,12 @@ curate <- function(d, params = list()) {
     sd_log <- log10(s[[paste0("diam_", ri, "_3q")]] / s[[paste0("diam_", ri, "_1q")]]) / 1.349
     ms <- pmax(P$size_min_scale, 1.2533 * sd_log / sqrt(pmax(s$n_count, 1)), na.rm = TRUE)
     run_step(paste0(phyto, "_size"), 3L, s[[col]], s$time, s$file_id, lim = log10(P$size_limits[[phyto]]),
-             hampel_args = H(ms, noise = TRUE), pop = phyto)
+             hampel_args = H(paste0(phyto, "_size"), ms, noise = TRUE), pop = phyto)
   }
   for (phyto in setdiff(unique(d$stat$pop), c("beads", "unknown"))) {
     s <- d$stat[d$stat$pop == phyto, ]
     ms <- P$abundance_poisson_factor * log10(exp(1)) / sqrt(pmax(s$n_count, 1))
-    run_step(paste0(phyto, "_abundance"), 3L, s$abundance, s$time, s$file_id, hampel_args = H(ms), pop = phyto)
+    run_step(paste0(phyto, "_abundance"), 3L, s$abundance, s$time, s$file_id, hampel_args = H(paste0(phyto, "_abundance"), ms), pop = phyto)
   }
 
   list(cruise = d$cruise, files = f, steps = steps, params = P)

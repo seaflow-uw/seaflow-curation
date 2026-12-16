@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-Thompson_4	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	window_h	opp_evt_band
+Thompson_4	NA	NA	NA	NA	11.5	17	NA	2	1
