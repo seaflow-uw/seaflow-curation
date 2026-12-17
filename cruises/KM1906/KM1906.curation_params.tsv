@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-KM1906	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	noise_ratio	size_min_scale	opp_evt_window_h	prochloro_size_window_h	prochloro_size_k	prochloro_abundance_window_h	prochloro_abundance_k
+KM1906	NA	NA	NA	NA	NA	NA	2019-04-16 16:34/2019-04-16 20:11	2.5	0.004	7	7	4	7	4

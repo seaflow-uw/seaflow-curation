@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-TN396_740	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_min_count	opp_evt_band	event_rate_window_h	event_rate_k	opp_evt_k
+TN396_740	NA	NA	NA	NA	NA	NA	2021-11-14 23:50/2021-11-15 01:28	10	0.55	7	4	4

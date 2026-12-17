@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-HOT303	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	bead_window_h	opp_evt_k	prochloro_size_k	prochloro_abundance_k
+HOT303	NA	NA	NA	NA	NA	NA	2018-06-26 21:20/2018-06-26 23:02;2018-06-27 15:29/2018-06-27 17:41	0.25	2	3	3	4

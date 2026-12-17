@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-RR2106	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	noise_ratio	bead_offset	opp_evt_band	prochloro_abundance_k
+RR2106	NA	NA	NA	NA	11.8	13	2021-10-01 01:19/2021-10-01 14:58;2021-09-27 15:49/2021-09-28 17:54	3	0.2	0.6	4

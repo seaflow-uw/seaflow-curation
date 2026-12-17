@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-TN398	2021-12-30 02:00	geq	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	opp_evt_band	synecho_size_window_h	prochloro_abundance_window_h	picoeuk_abundance_window_h	picoeuk_abundance_k
+TN398	2021-12-30 02:00	geq	NA	NA	NA	NA	NA	0.55	7	7	7	4

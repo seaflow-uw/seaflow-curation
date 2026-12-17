@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-KM1923_751	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	noise_ratio	opp_evt_band	synecho_size_k
+KM1923_751	NA	NA	NA	NA	NA	NA	2019-12-15 11:39/2019-12-15 17:06	3	0.7	4

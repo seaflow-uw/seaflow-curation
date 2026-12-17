@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-TN440	NA	NA	NA	NA	11.5	12.5	2025-01-05 22:49/2025-01-07 05:21;2024-12-31 15:44/2025-01-01 06:06
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	synecho_abundance_k
+TN440	NA	NA	NA	NA	11.6	12.4	2025-01-05 22:49/2025-01-07 05:21;2024-12-31 15:44/2025-01-01 06:06	3

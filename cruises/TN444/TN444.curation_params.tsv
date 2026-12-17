@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-TN444	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	opp_evt_band	opp_evt_window_h
+TN444	NA	NA	NA	NA	NA	NA	2025-06-09 14:53/2025-06-10 01:53	0.65	7
