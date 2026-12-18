@@ -66,8 +66,7 @@ cat("* popcycle database: `", db, "`\n* curation parameters: `", curation_config
 Each step flags files not flagged by an earlier step, with the flag codes of the
 pipeline (1 instrument, 2 virtual core, 3 classification). The cruise file sets
 time cut-offs, stream pressure limits, excluded periods and any per-cruise
-override of the defaults; everything else is the same for every cruise (method
-and evidence: `prototype/README.md`).
+override of the defaults; everything else is the same for every cruise.
 
 ```{r, parameters}
 manual <- read_curation_params(curation_config_path)

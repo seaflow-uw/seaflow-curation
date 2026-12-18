@@ -19,12 +19,9 @@ Contains code to flag outliers in SeaFlow data.
   outlier tables (`--reference`).
 
   ```
-  Rscript compare_cruises.R --outliers outliers/ ~/Documents/DATA/pico_v2 run_2026-12.csv
-  Rscript compare_cruises.R --previous run_2026-12.csv ~/Documents/DATA/pico_v2 run_2027-01.csv
+  Rscript compare_cruises.R --outliers outliers/ ~/Documents/DATA/pico run_2026-12.csv
+  Rscript compare_cruises.R --previous run_2026-12.csv ~/Documents/DATA/pico run_2027-01.csv
   ```
-* `prototype/`: how the method and its defaults were derived, comparison report
-  against the legacy curation (`compare_curation.Rmd`) and the OPP/EVT exponent
-  estimate (`exponents/`).
 * `legacy/`: the previous spline-based curation (`curateSF.Rmd` with the
   `lim2`-`lim7`, `fact.sd*` and `spar.8` limits) and its parameter files
   (`legacy/cruises/`, and `SeaFlow_curation_parameters.tsv`, the 2023 table of
@@ -48,11 +45,10 @@ codes, and records a reason:
 | 3 | prochloro/synecho size | broad bounds, spikes, noisy periods |
 | 3 | <pop> abundance | spikes in calibrated abundance (quantile 2.5) |
 
-Spikes: a file more than 5 robust SDs (1.4826 MAD) from the median of the
+Spikes: a file more than 5 robust SDs from the median of the
 files within +/- 1.5 h, with the robust SD floored by the expected measurement
 noise (counting statistics). Each step can set its own window, k and minimum
-number of neighbours. Defaults are in `CURATION_DEFAULTS` (`curate.R`);
-`prototype/README.md` gives the evidence for each.
+number of neighbours. Defaults are in `CURATION_DEFAULTS` (`curate.R`).
 
 ## Reviewing a cruise: the app
 
@@ -87,7 +83,7 @@ and the sidebar give the counts.
   changed files), curated abundance and diameter (flagged files in grey on
   request), cruise track coloured by flag (zoom with drag or scroll).
 
-Popcycle databases are read from `~/Documents/DATA/pico_v2` (one folder per
+Popcycle databases are read from `~/Documents/DATA/pico` (one folder per
 cruise); set `SEAFLOW_DATA_DIR` to use another folder.
 
 ## Per-cruise settings
@@ -126,9 +122,7 @@ The rest of this section is about the legacy limits (`legacy/curateSF.Rmd`).
 * OPP/EVT limits `lim5_*` are for data filtered with the 7-h smoothed bead
   location (pico_v2, December 2026).
 
-When pico_v2 came in, limits were translated from the previous data: `lim5_*`
+When new curation approach was developed to curate the SeaFlow data v2, limits were translated from the previous data: `lim5_*`
 were scaled by each cruise's median OPP/EVT ratio change, `lim6_*` and `lim7_*`
-by a per-instrument factor (v2 `lwr` / v1 `mid` diameter at the 5th percentile
-for lower limits and the 95th for upper limits; 740: Pro 0.928/0.891, Syn 0.870/0.813;
-751: 0.973/0.913, 0.871/0.819; 989: 0.965/0.931, 0.893/0.850; 130: 0.807/0.768,
-0.756/0.725). All other limits were kept.
+by a per-instrument factor (130 `lwr` / 740, 751 ans 989 `mid` diameter) at the 5th percentile
+for lower limits and the 95th for upper limits.

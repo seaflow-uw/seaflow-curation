@@ -1,6 +1,5 @@
 # SeaFlow curation with robust, mostly parameter-free outlier detection.
 # Used by curateSF.Rmd (report + outlier table) and 0.curation.Rmd-style notebooks.
-# Method and the evidence behind each default: prototype/README.md.
 #
 # Each step flags files that are not yet flagged, in the same order and with
 # the same flag codes as curateSF.Rmd (1 instrument, 2 virtual core,
