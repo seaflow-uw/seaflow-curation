@@ -30,7 +30,7 @@ CURATION_DEFAULTS <- list(
   stream_pressure = c(11.9, 12.1),
   event_rate_min_scale = 0.01,   # log10
   evt_count_min_scale = 0.01,    # log10
-  bead_offset = 0.1,     # log10 distance of gated bead fsc (rolling median) from the filter bead position, after removing the cruise median offset.
+  bead_offset = 0.4,     # log10 distance of gated bead fsc (rolling median) from the filter bead position, after removing the cruise median offset.
                          # 0.1 (26%) is where the induced size/carbon bias equals the scatter calibration RMSE (diam 0.025, Qc 0.065 log10)
   bead_window_h = 1,     # rolling window for the bead offset
   bead_min_count = 20,   # files with fewer gated beads are not tested: below 20 the bead offset no longer predicts size changes

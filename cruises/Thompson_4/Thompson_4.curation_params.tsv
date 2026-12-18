@@ -1,2 +1,2 @@
 cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	window_h	opp_evt_band	event_rate_window_h	event_rate_k	evt_count_window_h	evt_count_k
-Thompson_4	NA	NA	NA	NA	11.5	17	2010-11-13 00:12/2010-11-13 16:41	2	1.2	1	2	6	2
+Thompson_4	NA	NA	NA	NA	11.5	17	2010-11-12 17:55/2010-11-16 14:17;2010-11-09 22:16/2010-11-10 12:38	2	1.2	1	2	6	2

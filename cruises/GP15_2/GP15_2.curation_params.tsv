@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	bead_window_h	opp_evt_band
-GP15_2	NA	NA	NA	NA	NA	NA	NA	0.2	3	0.8
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	bead_window_h	opp_evt_band	prochloro_abundance_window_h	prochloro_abundance_k
+GP15_2	NA	NA	NA	NA	11.8	12.2	2018-11-08 15:58/2018-11-11 05:00;2018-11-12 08:28/2018-11-15 06:17;2018-10-25 04:10/2018-10-29 20:23	0.2	3	0.9	4	3

@@ -1,2 +1,2 @@
 cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset
-HOT326	2021-01-11 17:00	leq	2021-01-15 06:00	geq	NA	NA	NA	0.2
+HOT326	2021-01-15 06:00	geq	NA	NA	NA	NA	2021-01-09 19:04/2021-01-11 21:23;2021-01-13 00:09/2021-01-13 04:30;2021-01-14 05:57/2021-01-14 10:26	0.2

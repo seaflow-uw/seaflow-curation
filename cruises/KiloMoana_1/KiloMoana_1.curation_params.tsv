@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-KiloMoana_1	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	bead_offset	opp_evt_band	opp_evt_step
+KiloMoana_1	NA	NA	NA	NA	NA	NA	2013-08-24 01:48/2013-08-24 22:54	0.3	0.9	0.45

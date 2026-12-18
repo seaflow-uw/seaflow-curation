@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-SCOPE_10	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	noise_ratio	opp_evt_band
+SCOPE_10	NA	NA	NA	NA	NA	NA	2015-10-14 17:37/2015-10-15 00:27	12	0.9

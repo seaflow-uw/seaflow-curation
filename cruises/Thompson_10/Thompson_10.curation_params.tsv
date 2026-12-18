@@ -1,2 +1,2 @@
-cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude
-Thompson_10	NA	NA	NA	NA	NA	NA	NA
+cruise	tcut1	tcut1_gt_lt	tcut2	tcut2_gt_lt	stream_pressure_min	stream_pressure_max	exclude	opp_evt_band
+Thompson_10	NA	NA	NA	NA	11.5	13.1	2012-05-19 11:32/2012-05-19 17:01;2012-05-21 02:31/2012-05-21 04:24	0.7
